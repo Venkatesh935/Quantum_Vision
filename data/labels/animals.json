@@ -1,0 +1,5 @@
+{
+  "name": "Animals",
+  "description": "Common domestic, farm and wild mammals, reptiles and sea life.",
+  "labels": ["dog", "puppy", "cat", "kitten", "horse", "cow", "buffalo", "goat", "sheep", "pig", "donkey", "camel", "elephant", "lion", "tiger", "leopard", "cheetah", "bear", "panda", "wolf", "fox", "deer", "monkey", "gorilla", "giraffe", "zebra", "rhinoceros", "hippopotamus", "kangaroo", "rabbit", "squirrel", "mouse", "bat", "snake", "lizard", "crocodile", "turtle", "frog", "fish", "shark", "dolphin", "whale", "octopus", "crab", "butterfly", "bee", "spider", "ant"]
+}

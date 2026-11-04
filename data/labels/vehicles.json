@@ -1,0 +1,5 @@
+{
+  "name": "Vehicles",
+  "description": "Road, rail, air and water transport.",
+  "labels": ["car", "sports car", "suv", "taxi", "bus", "school bus", "truck", "pickup truck", "van", "ambulance", "fire truck", "police car", "motorcycle", "scooter", "bicycle", "auto rickshaw", "cycle rickshaw", "tractor", "train", "metro train", "tram", "airplane", "helicopter", "drone", "ship", "boat", "sailboat", "kayak", "rocket", "hot air balloon"]
+}

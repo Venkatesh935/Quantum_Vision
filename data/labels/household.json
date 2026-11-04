@@ -1,0 +1,5 @@
+{
+  "name": "Household objects",
+  "description": "Furniture, kitchenware and everyday items around the home.",
+  "labels": ["chair", "table", "sofa", "bed", "pillow", "lamp", "clock", "mirror", "door", "window", "curtain", "carpet", "bookshelf", "book", "cup", "mug", "plate", "bowl", "spoon", "knife", "fork", "bottle", "glass", "kettle", "pressure cooker", "frying pan", "bucket", "broom", "umbrella", "bag", "backpack", "shoe", "wallet", "key", "scissors", "pen", "pencil", "toothbrush", "towel", "vase", "plant pot", "teddy bear", "toy"]
+}

@@ -1,0 +1,28 @@
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+
+# Secrets
+.env
+
+# Large / generated artifacts (README files inside are kept)
+data/*
+!data/README.md
+!data/labels/
+!data/gtsrb_classes.json
+models/*
+!models/README.md
+outputs/*
+!outputs/README.md
+cache/
+demo_images/
+dist/
+
+# Editors / OS
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store

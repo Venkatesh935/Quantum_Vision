@@ -1,0 +1,5 @@
+{
+  "name": "Birds",
+  "description": "Frequently photographed birds, including common Indian species.",
+  "labels": ["sparrow", "crow", "pigeon", "parrot", "peacock", "eagle", "hawk", "owl", "kingfisher", "myna", "duck", "swan", "goose", "flamingo", "pelican", "heron", "stork", "crane", "seagull", "penguin", "ostrich", "hen", "rooster", "hummingbird", "woodpecker", "robin", "vulture"]
+}

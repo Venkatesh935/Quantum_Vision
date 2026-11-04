@@ -1,0 +1,5 @@
+{
+  "name": "Symbols and graphics",
+  "description": "Signs, icons and non-photographic images. Text in the image is better handled by OCR.",
+  "labels": ["traffic sign", "stop sign", "logo", "icon", "emoji", "flag", "map", "chart or graph", "diagram", "QR code", "barcode", "handwritten text", "printed document", "screenshot of a website", "screenshot of code", "mathematical equation", "musical notes", "arrow sign", "warning sign", "cartoon", "painting", "sketch", "pattern or texture"]
+}

@@ -1,0 +1,5 @@
+{
+  "name": "Food",
+  "description": "Dishes, snacks, fruits and vegetables, including common Indian food.",
+  "labels": ["pizza", "burger", "sandwich", "french fries", "pasta", "noodles", "fried rice", "biryani", "dosa", "idli", "samosa", "chapati", "naan", "curry", "dal", "paneer dish", "salad", "soup", "sushi", "cake", "ice cream", "cookies", "donut", "chocolate", "bread", "eggs", "apple", "banana", "mango", "orange", "grapes", "watermelon", "strawberry", "pineapple", "tomato", "potato", "onion", "carrot", "broccoli", "coffee", "tea", "juice"]
+}

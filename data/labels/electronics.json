@@ -1,0 +1,5 @@
+{
+  "name": "Electronics",
+  "description": "Consumer electronics and computer hardware.",
+  "labels": ["smartphone", "laptop", "desktop computer", "computer monitor", "keyboard", "computer mouse", "tablet", "smartwatch", "headphones", "earbuds", "speaker", "television", "remote control", "camera", "printer", "router", "game controller", "microwave oven", "refrigerator", "washing machine", "air conditioner", "ceiling fan", "electric iron", "charger", "power bank", "circuit board", "light bulb"]
+}

@@ -1,0 +1,58 @@
+[server]
+# The default watcher walks torch's lazy modules and crashes on Windows.
+# Restart `streamlit run` after editing code.
+fileWatcherType = "none"
+# MB. Keep in sync with config.MAX_UPLOAD_MB (a test enforces this).
+maxUploadSize = 10
+
+[browser]
+gatherUsageStats = false
+
+[client]
+toolbarMode = "minimal"
+
+# Locked dark theme. Brand violet #7C5CFF fails WCAG AA under white text
+# (4.35:1), so interactive surfaces use #6D4AFF (5.15:1) and violet text
+# uses #9B85FF (6.41:1 on the background).
+[theme]
+base = "dark"
+primaryColor = "#6D4AFF"
+backgroundColor = "#0B1220"
+secondaryBackgroundColor = "#121A2B"
+textColor = "#E5E7EB"
+borderColor = "#1F2A40"
+linkColor = "#9B85FF"
+codeBackgroundColor = "#121A2B"
+codeTextColor = "#22D3EE"
+
+greenColor = "#34D399"
+orangeColor = "#FBBF24"
+yellowColor = "#FBBF24"
+redColor = "#F87171"
+blueColor = "#22D3EE"
+violetColor = "#9B85FF"
+grayColor = "#94A3B8"
+
+font = "Inter:https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+codeFont = "'JetBrains Mono':https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&display=swap"
+baseFontSize = 15
+headingFontSizes = ["32px", "20px", "17px", "15px", "14px", "13px"]
+headingFontWeights = [800, 700, 600, 600, 600, 600]
+metricValueFontSize = "1.35rem"
+metricValueFontWeight = 600
+
+baseRadius = "12px"
+buttonRadius = "10px"
+showWidgetBorder = true
+showSidebarBorder = true
+linkUnderline = false
+
+chartCategoricalColors = ["#7C5CFF", "#22D3EE", "#34D399", "#FBBF24", "#F87171", "#94A3B8"]
+
+[theme.sidebar]
+backgroundColor = "#0E1626"
+secondaryBackgroundColor = "#121A2B"
+textColor = "#E5E7EB"
+borderColor = "#1F2A40"
+primaryColor = "#6D4AFF"
+linkColor = "#9B85FF"

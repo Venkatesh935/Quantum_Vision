@@ -1,0 +1,26 @@
+# Top-level dependencies (unpinned). Exact pins live in requirements.txt,
+# generated from what was actually installed:  pip freeze > requirements.txt
+#
+# Install CPU PyTorch FIRST from the official index (see README / Phase 1):
+#   pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
+torch
+torchvision
+
+pennylane
+streamlit
+transformers
+safetensors
+easyocr
+opencv-python-headless
+plotly
+pillow
+numpy
+scikit-learn
+matplotlib
+pandas
+pyarrow
+python-dotenv
+pytest
+
+# evaluation only (python evaluate.py): official COCO detection metrics
+pycocotools
