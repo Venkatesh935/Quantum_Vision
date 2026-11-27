@@ -60,14 +60,21 @@ until then, those two modes explain what to run.
 
 ## Using the app
 
-1. Pick a **mode** in the sidebar (Auto is the default) and upload a PNG, JPG or WebP image
-   (up to 10 MB and 36 megapixels).
+1. Pick a **mode** in the sidebar (Auto is the default), then choose an image source above the
+   image:
+   - **Upload:** a PNG, JPG or WebP file (up to 10 MB and 36 megapixels).
+   - **Camera photo:** a snapshot from your browser's camera. The browser asks for permission once.
+   - **Live camera:** the webcam of the computer running the app, with real-time object detection
+     (about 2 frames per second on a laptop CPU) and an estimated person count. Click **Capture this
+     frame** to freeze a frame and analyze it in any mode. The camera switches off when you click
+     Stop, change the source, press Reset, or after 5 minutes.
 2. Click **Analyze**. Results appear in the **Results** tab; **Details** has the raw scores and
    timings, **Model info** explains each model, and **Evaluation** shows the saved benchmark results.
 3. Changing a setting hides the old result until you analyse again, so a stale result is never
    shown as current. Sliders that only filter (detection score, OCR confidence) update instantly.
 
-Uploads are processed in memory and never written to disk (a test checks this).
+Uploads and camera frames are processed in memory and never written to disk (a test checks this
+for uploads). Live detection finds the class "person" only; it never identifies anyone.
 
 ## Results
 
@@ -113,7 +120,7 @@ flowchart LR
 | Training | `training/train_gtsrb.py`, `training/train_quantum.py`, `training/datasets.py`, `training/metrics.py` |
 | Evaluation | `evaluate.py`, `evaluation/` (COCO loader, text renderer, tasks, report) |
 | Scripts | `scripts/check_env.py`, `try_*.py` (command-line versions of each mode), `benchmark.py`, `benchmark_quantum.py` |
-| Tests | `tests/` (320 tests: unit, security, offline/missing-model, headless app) |
+| Tests | `tests/` (333 tests: unit, security, offline/missing-model, camera with a fake webcam, headless app) |
 
 **Security choices**
 - Models come only from official sources: the Hugging Face Hub (CLIP, pinned to a commit),
@@ -179,6 +186,8 @@ the COCO location. The app needs no API keys.
 | Detector weights "look corrupt" | Delete the file the error names; a clean copy downloads automatically |
 | Very slow results | Close other heavy apps, plug in the charger (battery mode slows the CPU), or set `QVISION_TORCH_THREADS` |
 | Training or evaluation stopped overnight | Windows slept. `evaluate.py` asks Windows to stay awake; `train_quantum.py --resume` continues |
+| "No camera could be opened" | Close other apps using the webcam (Teams, Zoom, Camera); allow desktop apps in Windows Settings → Privacy & security → Camera; with several cameras set `QVISION_CAMERA_INDEX=1` in `.env` |
+| The Camera photo widget asks for permission or stays blank | Allow camera access in the browser. Browsers only allow cameras on `localhost` or HTTPS, so open the app at `http://localhost:8501` |
 | `torch.cuda.is_available()` is `False` on an NVIDIA laptop | Expected: the project uses the CPU build of PyTorch on purpose, so it runs on any machine |
 
 ## Limitations

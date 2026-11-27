@@ -8,11 +8,13 @@ from __future__ import annotations
 import importlib.util
 import io
 import json
+import time
 from datetime import datetime
 
 import streamlit as st
 
 import config
+from src import camera
 from src.general_recognition import build_candidates, load_label_packs, parse_custom_labels
 from src.image_router import AutoResult, run_probes
 from src.model_registry import (
@@ -51,11 +53,34 @@ st.session_state.setdefault("uploader_nonce", 0)
 st.session_state.setdefault("mode", config.DEFAULT_MODE)
 st.session_state.setdefault("just_reset", False)
 st.session_state.setdefault("result", None)  # (analysis signature, result)
+st.session_state.setdefault("source", "upload")  # upload | photo | live
+st.session_state.setdefault("live_on", False)
+st.session_state.setdefault("live_started", 0.0)
+st.session_state.setdefault("captured", None)  # JPEG bytes of a frame captured from the live camera
+# The open camera (st.session_state["_camera"]) and the FPS timer are per-session, in memory only.
+
+
+def stop_camera() -> None:
+    cam = st.session_state.pop("_camera", None)
+    if cam is not None:
+        cam.release()
+    st.session_state.live_on = False
+
+
+def start_camera() -> None:
+    st.session_state.captured = None
+    st.session_state.pop("_last_frame", None)  # never capture a frame from an earlier session
+    st.session_state.live_on = True
+    st.session_state.live_started = time.monotonic()
+    st.session_state["_fps"] = camera.FrameTimer()
 
 
 def reset_app() -> None:
+    stop_camera()
     st.session_state.uploader_nonce += 1
     st.session_state.mode = config.DEFAULT_MODE
+    st.session_state.source = "upload"
+    st.session_state.captured = None
     st.session_state.result = None
     st.session_state.just_reset = True
 
@@ -361,7 +386,97 @@ with st.sidebar:
         width="stretch",
         help="Clear the uploaded image, results and settings.",
     )
-    st.caption(":material/lock: Uploads are processed in memory and never saved to disk.")
+    st.caption(":material/lock: Uploads and camera frames are processed in memory and never saved to disk.")
+
+# ---------------------------------------------------------------- live camera
+
+SOURCES = {"upload": ":material/upload: Upload", "photo": ":material/photo_camera: Camera photo",
+           "live": ":material/videocam: Live camera"}
+
+
+@st.fragment(run_every=config.LIVE_REFRESH_SECONDS)
+def live_view(score: float, show_labels: bool) -> None:
+    """One frame per run: read the webcam, detect, draw. Only this fragment reruns, not the page."""
+    if not st.session_state.live_on:
+        return
+    with st.container(horizontal=True):
+        capture = st.button("Capture this frame", icon=":material/camera:", key="live_capture",
+                            help="Freeze the frame shown below so any mode can analyze it.")
+        stop = st.button("Stop camera", icon=":material/videocam_off:", key="live_stop")
+    if capture and "_last_frame" in st.session_state:
+        st.session_state.captured = camera.to_jpeg(st.session_state.pop("_last_frame"))
+        stop_camera()
+        st.rerun(scope="app")
+    if stop:
+        stop_camera()
+        st.rerun(scope="app")
+    if time.monotonic() - st.session_state.live_started > config.LIVE_MAX_SECONDS:
+        stop_camera()
+        st.session_state.live_timed_out = True
+        st.rerun(scope="app")
+
+    cam = st.session_state.get("_camera")
+    try:
+        if cam is None:
+            cam = st.session_state["_camera"] = camera.LocalCamera()
+        detector = get_detector()
+        frame = cam.read()
+    except camera.CameraError as err:
+        stop_camera()
+        ui.error_card("Camera unavailable", err.message, err.hint)
+        return
+    except ModelLoadError as err:
+        stop_camera()
+        ui.error_card("Detector unavailable", err.message, err.hint)
+        return
+
+    res = filter_detections(detector.detect_raw(frame), score, config.DETECTOR_DEFAULT_IOU)
+    st.session_state["_last_frame"] = frame
+    timer = st.session_state.setdefault("_fps", camera.FrameTimer())
+    timer.tick()
+    st.image(annotate(frame, res, show_labels), width="stretch", alt="Live camera with detected objects")
+    with st.container(horizontal=True):
+        ui.metric_card("Objects", str(len(res.detections)))
+        ui.metric_card("Persons (est.)", str(res.counts.get("person", 0)),
+                       help="Estimated detected persons; may undercount groups and crowds.")
+        ui.metric_card("Speed", f"{timer.fps:.1f} fps" if timer.fps else "–",
+                       help="Frames analyzed per second on this CPU, including detection.")
+    summary = ", ".join(f"{k} ×{v}" for k, v in res.counts.items())
+    st.caption(summary or f"No COCO objects with score ≥ {score:.2f}.")
+
+
+def render_live_source() -> PreparedImage | None:
+    """Live webcam with detection; after Capture, the frozen frame becomes the image to analyze."""
+    if st.session_state.pop("live_timed_out", False):
+        st.info(f"The camera switched itself off after {config.LIVE_MAX_SECONDS // 60} minutes.",
+                icon=":material/timer_off:")
+    if st.session_state.captured is not None:
+        with st.container(horizontal=True):
+            st.button("Back to live camera", icon=":material/videocam:", on_click=start_camera, key="live_back")
+            st.button("Discard frame", icon=":material/delete:", key="live_discard",
+                      on_click=lambda: st.session_state.update(captured=None))
+        try:
+            return prepare(st.session_state.captured, "camera_capture.jpg")
+        except ImageValidationError as err:
+            ui.error_card("Captured frame rejected", err.message, err.hint)
+            return None
+
+    with st.container(horizontal=True, vertical_alignment="bottom"):
+        score = st.slider("Score threshold", 0.30, 0.95, config.LIVE_DEFAULT_SCORE, 0.05, key="live_score",
+                          help="Hide boxes the detector is less sure about.")
+        show_labels = st.toggle("Labels", value=True, key="live_labels")
+    if st.session_state.live_on:
+        live_view(score, show_labels)
+    else:
+        st.button("Start camera", icon=":material/videocam:", on_click=start_camera, key="live_start",
+                  width="stretch")
+        st.caption(
+            "Uses the webcam of the computer running this app, with real-time object detection "
+            f"(about 2 frames per second on a laptop CPU). It switches off after {config.LIVE_MAX_SECONDS // 60} "
+            "minutes. Frames stay in memory, nothing is recorded, and people are detected, never identified."
+        )
+    return None
+
 
 # ---------------------------------------------------------------- main
 ui.hero()
@@ -372,26 +487,48 @@ left, right = st.columns([5, 7], gap="large")
 prepared: PreparedImage | None = None
 with left:
     with ui.card("upload", "Image", "image"):
-        uploaded = st.file_uploader(
-            "Upload an image",
-            type=list(config.ALLOWED_EXTENSIONS),
-            key=f"uploader_{st.session_state.uploader_nonce}",
-            help=f"PNG, JPG or WebP, up to {config.MAX_UPLOAD_MB} MB.",
+        source = st.segmented_control(
+            "Image source", list(SOURCES), format_func=SOURCES.get, key="source", required=True,
+            label_visibility="collapsed",
         )
-        if uploaded is None:
-            st.caption(
-                f"PNG, JPG or WebP · up to {config.MAX_UPLOAD_MB} MB · "
-                f"up to {config.MAX_PIXELS / 1e6:.0f} MP"
+        if source != "live" and "_camera" in st.session_state:
+            stop_camera()  # leaving the live view always switches the webcam off
+
+        if source == "upload":
+            uploaded = st.file_uploader(
+                "Upload an image",
+                type=list(config.ALLOWED_EXTENSIONS),
+                key=f"uploader_{st.session_state.uploader_nonce}",
+                help=f"PNG, JPG or WebP, up to {config.MAX_UPLOAD_MB} MB.",
             )
+            if uploaded is None:
+                st.caption(
+                    f"PNG, JPG or WebP · up to {config.MAX_UPLOAD_MB} MB · "
+                    f"up to {config.MAX_PIXELS / 1e6:.0f} MP"
+                )
+            else:
+                try:
+                    prepared = prepare(uploaded.getvalue(), uploaded.name)
+                except ImageValidationError as err:
+                    ui.error_card("Upload rejected", err.message, err.hint)
+        elif source == "photo":
+            shot = st.camera_input(
+                "Take a photo",
+                key=f"camera_{st.session_state.uploader_nonce}",
+                help="Uses this browser's camera; your browser asks for permission the first time.",
+            )
+            if shot is not None:
+                try:
+                    prepared = prepare(shot.getvalue(), "camera_photo.jpg")
+                except ImageValidationError as err:
+                    ui.error_card("Photo rejected", err.message, err.hint)
         else:
-            try:
-                prepared = prepare(uploaded.getvalue(), uploaded.name)
-            except ImageValidationError as err:
-                ui.error_card("Upload rejected", err.message, err.hint)
+            prepared = render_live_source()
 
         if prepared is not None:
             meta = prepared.meta
-            st.image(prepared.display, width="stretch", alt=f"Uploaded image {meta.filename}")
+            if source != "photo":  # the camera widget already shows its own photo
+                st.image(prepared.display, width="stretch", alt=f"Image {meta.filename}")
             with st.container(horizontal=True):
                 ui.metric_card("Size", f"{meta.width}×{meta.height}")
                 ui.metric_card("Format", meta.format)
@@ -1381,7 +1518,7 @@ with right:
                 "results",
                 "upload_file",
                 "No image yet",
-                "Upload an image on the left to see results here.",
+                "Upload an image, take a photo, or capture a frame from the live camera on the left.",
             )
         else:
             clicked = st.button(

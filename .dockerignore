@@ -1,0 +1,36 @@
+# Version control, editors, OS files
+.git
+.gitignore
+.vscode
+.idea
+**/Thumbs.db
+**/.DS_Store
+
+# Secrets (settings are passed at run time with --env-file)
+**/.env
+**/.env.*
+
+# Local environments and caches
+.venv*
+venv
+**/__pycache__
+**/*.py[cod]
+.pytest_cache
+cache
+
+# Datasets (~900 MB). The label packs and class names stay.
+data/*
+!data/labels
+!data/gtsrb_classes.json
+!data/README.md
+
+# Not needed to run the app. models/ and outputs/ are kept on purpose:
+# the app loads the trained checkpoints and shows the saved results.
+dist
+demo_images
+docs
+tests
+
+# Docker files
+Dockerfile
+.dockerignore

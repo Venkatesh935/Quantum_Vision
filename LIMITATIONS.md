@@ -110,6 +110,17 @@ from a result file in `outputs/` (named in brackets); `outputs/evaluation/report
   Two runs on the same 637 images on the same laptop gave medians of 1,002 ms and 1,429 ms, so treat
   any single timing as approximate.
 
+## Camera
+
+- **Live detection is slow on a CPU.** The detector took about 0.3 s per 640×480 webcam frame
+  (3.1 frames per second, measured once on the development laptop). The live view refreshes every
+  0.5 s, so it shows about 2 frames per second. Fast motion is missed between frames.
+- **Live camera uses the computer running the app.** It reads that machine's webcam through
+  OpenCV, so it only makes sense when the browser and the app are on the same computer. From a
+  phone or another computer, use **Camera photo**, which uses the browser's own camera.
+- **The live view is not evaluated separately.** Its accuracy is the detector's
+  (see Object detection above), on whatever the webcam sees.
+
 ## Upload checks
 
 - **The blank and blur thresholds were checked on 5,000 real photos.** They gave 0.0% blank and

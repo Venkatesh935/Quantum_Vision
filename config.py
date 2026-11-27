@@ -223,6 +223,17 @@ QUANTUM_CHECKPOINT = MODELS_DIR / "quantum_hybrid.pt"
 QUANTUM_OUTPUT_DIR = OUTPUTS_DIR / "quantum"
 QUANTUM_TARGET_VAL_ACCEPT = 0.95  # same rejection recipe as the traffic-sign model
 
+# ---------------------------------------------------------------- camera
+# "Camera photo" uses the browser's camera (st.camera_input). "Live camera" reads the webcam of
+# the computer running the app through OpenCV. Frames stay in memory and are never saved.
+CAMERA_INDEX = int(os.environ.get("QVISION_CAMERA_INDEX", "0"))
+CAMERA_FRAME_SIZE = (640, 480)  # requested from the webcam; detection time grows with frame size
+# How often the live view asks for a new frame. Keep it above one detection (~0.3 s measured on this
+# laptop's webcam at 640×480, 3.1 fps) so a refresh never interrupts a frame still being analyzed.
+LIVE_REFRESH_SECONDS = 0.5
+LIVE_MAX_SECONDS = 300  # the camera switches itself off after 5 minutes, so it is never left on by accident
+LIVE_DEFAULT_SCORE = 0.6  # same threshold as Auto routing: a live view should show only confident boxes
+
 # ---------------------------------------------------------------- auto routing (heuristic)
 ROUTER_OCR_MAX_SIDE = 1280  # the text probe reads a downscaled copy for speed
 ROUTER_OCR_MIN_CONFIDENCE = 0.5
